@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useScrollAnimation } from "@/hooks/use-scroll-animation";
+import { useExperiment } from "@/hooks/use-experiment";
+import { EXPERIMENTS } from "@/lib/experiments";
 
 const HeroSection = () => {
+  const { variant: ctaVariant, convert: convertCta } = useExperiment(EXPERIMENTS.heroCtaCopy);
+  const primaryCtaLabel = ctaVariant === "urgent" ? "Secure Your Enterprise" : "Book Consultation";
+
   const ref1 = useScrollAnimation();
   const ref2 = useScrollAnimation();
   const ref3 = useScrollAnimation();
@@ -31,6 +36,7 @@ const HeroSection = () => {
         <div ref={ref4} className="flex flex-col sm:flex-row gap-5 pt-4 animate-on-scroll" style={{ animationDelay: '0.5s' }}>
           <Link
             to="/compliance-check"
+            onClick={() => convertCta("cta_click")}
             className="group shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-all duration-300 overflow-hidden font-medium text-indigo-950 bg-gradient-to-r from-[#e0e7ff] to-[#a5b4fc] rounded-sm pt-3 pr-8 pb-3 pl-8 relative shadow-lg"
             style={{
               boxShadow: '0 15px 33px -12px rgba(99,102,241,0.6), inset 0 4px 6.3px rgba(255,255,255,0.8)'
@@ -38,7 +44,7 @@ const HeroSection = () => {
           >
             <div className="group-hover:translate-y-0 transition-transform duration-300 bg-white/40 absolute top-0 right-0 bottom-0 left-0 translate-y-full"></div>
             <span className="relative flex items-center gap-2 text-sm tracking-tight font-semibold">
-              Book Consultation
+              {primaryCtaLabel}
               <ArrowRight className="w-4 h-4 stroke-[2]" />
             </span>
           </Link>
