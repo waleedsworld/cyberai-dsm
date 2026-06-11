@@ -4,9 +4,16 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowDown, Globe, Shield, CheckCircle, AlertTriangle, Loader2, Plus, X } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { ArrowDown, Globe, Shield, CheckCircle, AlertTriangle, Loader2, Plus, X, Download, FileText, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { API_BASE_URL } from '@/lib/api-base';
+import {
+  summarizeResults,
+  resultsToCsv,
+  downloadTextFile,
+  buildReportFilename,
+} from '@/lib/compliance-report';
 
 const gccRegions = [
   { id: 'saudi-arabia', name: 'Saudi Arabia' },
@@ -241,6 +248,41 @@ const ComplianceCheck = () => {
     setShowCustomInput(false);
     setLawsData(null);
     setScanResults(null);
+  };
+
+  // Export the finished report as a downloadable JSON snapshot (raw payload).
+  const exportJson = () => {
+    downloadTextFile(
+      buildReportFilename(url, 'json'),
+      JSON.stringify(scanResults, null, 2),
+      'application/json',
+    );
+    toast({ title: 'Report downloaded', description: 'Saved as JSON.' });
+  };
+
+  // Export a spreadsheet-friendly CSV with one row per finding.
+  const exportCsv = () => {
+    downloadTextFile(
+      buildReportFilename(url, 'csv'),
+      resultsToCsv(scanResults),
+      'text/csv',
+    );
+    toast({ title: 'Report downloaded', description: 'Saved as CSV.' });
+  };
+
+  // Copy a short human-readable summary to the clipboard for quick sharing.
+  const copySummary = async () => {
+    const s = summarizeResults(scanResults);
+    const text =
+      `Compliance summary for ${url}\n` +
+      `Score: ${s.score}% (${s.rating})\n` +
+      `Passed: ${s.passed} / ${s.total} checks across ${s.pageCount} page(s)`;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: 'Summary copied to clipboard' });
+    } catch {
+      toast({ title: 'Could not copy summary', variant: 'destructive' });
+    }
   };
 
   return (
@@ -583,6 +625,57 @@ const ComplianceCheck = () => {
               <h2 className="text-4xl font-bold mb-4">Compliance Results</h2>
               <p className="text-muted-foreground">Detailed analysis of your website's compliance status</p>
             </div>
+
+            {/* Compliance score summary — aggregated pass rate plus one-click export */}
+            {(() => {
+              const summary = summarizeResults(scanResults);
+              const ratingColor =
+                summary.rating === 'excellent' || summary.rating === 'good'
+                  ? 'text-green-500'
+                  : summary.rating === 'fair'
+                  ? 'text-yellow-500'
+                  : 'text-red-500';
+              return (
+                <Card className="mb-8">
+                  <CardContent className="pt-6">
+                    <div className="flex flex-col md:flex-row md:items-center gap-6">
+                      <div className="text-center md:text-left">
+                        <div className={`text-5xl font-bold ${ratingColor}`}>{summary.score}%</div>
+                        <div className="text-sm text-muted-foreground capitalize mt-1">
+                          {summary.rating} compliance
+                        </div>
+                      </div>
+                      <div className="flex-1 space-y-2">
+                        <Progress value={summary.score} className="h-3" />
+                        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                            {summary.passed} passed
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <AlertTriangle className="h-4 w-4 text-red-500" />
+                            {summary.failed} failed
+                          </span>
+                          <span>{summary.total} checks</span>
+                          <span>{summary.pageCount} page(s)</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <Button variant="outline" size="sm" onClick={exportJson}>
+                          <Download className="h-4 w-4 mr-2" /> JSON
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={exportCsv}>
+                          <FileText className="h-4 w-4 mr-2" /> CSV
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={copySummary}>
+                          <Copy className="h-4 w-4 mr-2" /> Copy
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })()}
 
             <div className="space-y-6">
               {scanResults.pages?.map((page: any, index: number) => (
