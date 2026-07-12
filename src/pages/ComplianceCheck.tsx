@@ -296,10 +296,10 @@ const ComplianceCheck = () => {
               <Badge variant="secondary" className="mb-4 text-lg px-6 py-2">
                 Free Compliance Check
               </Badge>
-              <h1 className="text-6xl font-bold mb-6 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
                 Check Your Website's Compliance
               </h1>
-              <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
+              <p className="text-lg sm:text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
                 Ensure your website meets regional compliance requirements. Get detailed analysis in minutes.
               </p>
             </div>
@@ -365,10 +365,19 @@ const ComplianceCheck = () => {
             
             <div className="space-y-4">
               {gccRegions.map((region) => (
-                <Card 
+                <Card
                   key={region.id}
-                  className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:border-primary/50"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Select ${region.name}`}
+                  className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   onClick={() => handleLocationSelect(region.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleLocationSelect(region.id);
+                    }
+                  }}
                 >
                   <CardContent className="p-6 flex items-center justify-between">
                     <div className="flex items-center gap-4">
@@ -383,9 +392,18 @@ const ComplianceCheck = () => {
               <Card className="border-dashed border-2 border-primary/30">
                 <CardContent className="p-6">
                   {!showCustomInput ? (
-                    <div 
-                      className="cursor-pointer text-center"
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Specify a different location"
+                      className="cursor-pointer text-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       onClick={() => setShowCustomInput(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setShowCustomInput(true);
+                        }
+                      }}
                     >
                       <div className="flex items-center justify-center gap-4">
                         <Globe className="h-6 w-6 text-muted-foreground" />
@@ -437,8 +455,8 @@ const ComplianceCheck = () => {
 
         {/* Step 3: Loading */}
         {currentStep === 'loading' && (
-          <div className="max-w-2xl mx-auto text-center">
-            <Loader2 className="h-16 w-16 animate-spin text-primary mx-auto mb-6" />
+          <div className="max-w-2xl mx-auto text-center" role="status" aria-live="polite">
+            <Loader2 className="h-16 w-16 animate-spin text-primary mx-auto mb-6" aria-hidden="true" />
             <h2 className="text-3xl font-bold mb-4">Loading Compliance Laws</h2>
             <p className="text-muted-foreground">Fetching the latest regulatory requirements...</p>
           </div>
@@ -490,23 +508,6 @@ const ComplianceCheck = () => {
               <h2 className="text-4xl font-bold mb-4">Confirm Your URLs</h2>
               <p className="text-muted-foreground">Review and add additional URLs to scan</p>
             </div>
-
-            {/* Debug Panel */}
-            <Card className="mb-6 bg-yellow-50 border-yellow-200">
-              <CardHeader>
-                <CardTitle className="text-sm text-yellow-800">🔍 Debug Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm text-yellow-900">
-                <div><strong>Selected Region:</strong> {selectedRegion}</div>
-                <div><strong>Actual Region ID:</strong> {actualRegionId}</div>
-                <div><strong>Region Name:</strong> {selectedRegion === 'custom' ? customLocation : gccRegions.find(r => r.id === selectedRegion)?.name}</div>
-                <div><strong>API Endpoint:</strong> {API_BASE_URL}/region/{actualRegionId}/check_compliance</div>
-                <div><strong>Request Body:</strong></div>
-                <pre className="bg-yellow-100 p-2 rounded text-xs overflow-x-auto">
-                  {JSON.stringify({ urls: [url, ...additionalUrls] }, null, 2)}
-                </pre>
-              </CardContent>
-            </Card>
 
             <Card className="mb-6">
               <CardHeader>
@@ -608,8 +609,8 @@ const ComplianceCheck = () => {
 
         {/* Step 6: Scanning */}
         {currentStep === 'scanning' && (
-          <div className="max-w-2xl mx-auto text-center">
-            <Loader2 className="h-16 w-16 animate-spin text-primary mx-auto mb-6" />
+          <div className="max-w-2xl mx-auto text-center" role="status" aria-live="polite">
+            <Loader2 className="h-16 w-16 animate-spin text-primary mx-auto mb-6" aria-hidden="true" />
             <h2 className="text-3xl font-bold mb-4">Scanning Your Website</h2>
             <p className="text-muted-foreground mb-4">
               Analyzing {[url, ...additionalUrls].length} URL(s) for compliance violations...
@@ -677,6 +678,18 @@ const ComplianceCheck = () => {
               );
             })()}
 
+            {(!scanResults.pages || scanResults.pages.length === 0) && (
+              <Card>
+                <CardContent className="p-10 text-center">
+                  <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
+                  <h3 className="font-semibold mb-2">No results to display</h3>
+                  <p className="text-sm text-muted-foreground">
+                    The scan completed but returned no page findings. Try running the check again or add a different URL.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
             <div className="space-y-6">
               {scanResults.pages?.map((page: any, index: number) => (
                 <Card key={index}>
@@ -687,6 +700,9 @@ const ComplianceCheck = () => {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
+                    {(!page.findings || page.findings.length === 0) && (
+                      <p className="text-sm text-muted-foreground">No findings recorded for this page.</p>
+                    )}
                     <div className="space-y-4">
                       {page.findings?.map((finding: any, findingIndex: number) => (
                         <div key={findingIndex} className="border rounded-lg p-4">
@@ -706,7 +722,7 @@ const ComplianceCheck = () => {
                               )}
                             </div>
                             <Badge variant={finding.status === 'pass' ? 'default' : 'destructive'}>
-                              {finding.status.toUpperCase()}
+                              {(finding.status ?? 'unknown').toUpperCase()}
                             </Badge>
                           </div>
                         </div>

@@ -611,16 +611,28 @@ const ApiTest = () => {
 
           <div className="lg:sticky lg:top-24 lg:h-fit">
             {loading && (
-              <Card className="mb-6">
+              <Card className="mb-6" role="status" aria-live="polite">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3">
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-cyber-teal"></div>
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-cyber-teal" aria-hidden="true"></div>
                     <span className="text-muted-foreground">Making request...</span>
                   </div>
                 </CardContent>
               </Card>
             )}
-            
+
+            {!loading && !response && (
+              <Card className="border-dashed">
+                <CardContent className="p-10 text-center">
+                  <Play className="w-10 h-10 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
+                  <h3 className="font-semibold text-foreground mb-2">No response yet</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Run any endpoint on the left and the response will appear here.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
             <ResponseDisplay />
           </div>
         </div>
