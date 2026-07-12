@@ -16,4 +16,21 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    target: "es2020",
+    cssCodeSplit: true,
+    reportCompressedSize: false,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // Split large, stable third-party code into long-cache vendor chunks
+        // so app-code changes don't bust the whole bundle for return visitors.
+        manualChunks: {
+          "react-vendor": ["react", "react-dom", "react-router-dom"],
+          "charts": ["recharts"],
+          "query": ["@tanstack/react-query"],
+        },
+      },
+    },
+  },
 }));
