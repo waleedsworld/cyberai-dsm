@@ -15,9 +15,9 @@
 Security shouldn't feel like reading a legal PDF at 2 a.m. Saudi Cyber AI turns *"is my site actually compliant?"* into a URL you paste and a report you read — with a landing page that looks the part while it's at it.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Saudi Cyber AI — compliance-check walkthrough" width="820" />
+  <img src="assets/compliance-check.png" alt="Saudi Cyber AI — compliance-check walkthrough" width="820" />
   <br />
-  <em>Drop a <code>demo.gif</code> here (region select → scan → laws → report). Static shots below.</em>
+  <em>The <code>/compliance-check</code> flow: region select → URL submit → scan → laws → report.</em>
 </p>
 
 ![Hero](docs/media/hero.png)
